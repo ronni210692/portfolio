@@ -2,6 +2,21 @@
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ──────────────────────────────────────
+   SCROLL REVEAL — defined early so the cache path can use it
+────────────────────────────────────── */
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.2 }
+);
+
+/* ──────────────────────────────────────
    CMS: load content from Supabase
 ────────────────────────────────────── */
 (async function loadSiteContent() {
@@ -304,11 +319,11 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         <article class="project-card reveal${delay}">
           <a href="${href}" class="card-img" style="background:${p.bg_color || '#EEEEEE'};">
             ${img}${overlay}
+            <div class="card-meta">
+              <span class="card-name">${p.name}</span>
+              <ul class="card-tags">${tags}</ul>
+            </div>
           </a>
-          <div class="card-meta">
-            <span class="card-name">${p.name}</span>
-            <ul class="card-tags">${tags}</ul>
-          </div>
         </article>`;
     }).join('');
     grid.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
@@ -363,21 +378,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMobileMenu();
 });
 
-/* ──────────────────────────────────────
-   SCROLL REVEAL — Intersection Observer
-────────────────────────────────────── */
-const revealObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target); // fire once
-      }
-    });
-  },
-  { threshold: 0.2 }
-);
-
+/* observe static .reveal elements in the HTML */
 document.querySelectorAll('.reveal').forEach((el) => {
   revealObserver.observe(el);
 });
